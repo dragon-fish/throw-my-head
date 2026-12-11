@@ -99,4 +99,4 @@ The tests cover the pure functions (physics, positions, picking a character). To
 ## License
 
 - Code: [MIT](LICENSE).
-- The character Omain (梅因) and her avatar pack, used in the demo (`https://r2.epb.wiki/bot-avatars/omain.json`): © [dragon-fish](https://www.epb.wiki/about), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Please use your own character on your site.
+- The character 沃利杰诺·梅因 (Omain) and her avatar pack, used in the demo (`https://r2.epb.wiki/bot-avatars/omain.json`): © [dragon-fish](https://www.epb.wiki/about), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Please use your own character on your site.

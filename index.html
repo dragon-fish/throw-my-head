@@ -6,79 +6,340 @@
     <title>throw-my-head</title>
     <meta name="description" content="A squishy bot-avatar mascot you can drag, fling and shake." />
     <style>
+      /* The brick look of InPageEdit: a studded baseplate; things you can press stand on a solid
+         stamp and sink when pressed, static surfaces stay flat; round corners, rounded type. */
       :root {
         color-scheme: light dark;
-        font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-        line-height: 1.6;
+        --primary: #e2569f;
+        --primary-strong: #b8357a;
+        --primary-soft: #ffe3f1;
+        --on-primary: #fff;
+        --link: #c03a84;
+        --bg: #fff;
+        --surface: #fdf4f8;
+        --border: #f0dbe6;
+        --text: #2a1f26;
+        --muted: #7a6872;
+        --stamp: #ecd3df;
+        --stud: rgba(226, 86, 159, 0.1);
+        --blob-pink: #ffd6e8;
+        --blob-cyan: #d4f4f7;
+        --blob-yellow: #ffe9b8;
+        --radius: 8px;
+        --radius-lg: 18px;
+        --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+          'Hiragino Sans GB', 'Microsoft YaHei', Roboto, sans-serif;
+        /* Rounded Latin only: a rounded CJK face lacks most Chinese glyphs */
+        --font-display: ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', system-ui,
+          -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+          sans-serif;
+        --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --primary: #f07bb8;
+          --primary-strong: #a8326f;
+          --primary-soft: #3d1f30;
+          --on-primary: #2a0b1c;
+          --link: #f59ac8;
+          --bg: #221c21;
+          --surface: #17131a;
+          --border: #3b3039;
+          --text: #f1e8ee;
+          --muted: #b3a2ad;
+          --stamp: #0c090c;
+          --stud: rgba(255, 255, 255, 0.05);
+          --blob-pink: color-mix(in srgb, #ff6b9d 14%, var(--surface));
+          --blob-cyan: color-mix(in srgb, #3ecfdc 12%, var(--surface));
+          --blob-yellow: color-mix(in srgb, #ffc94d 12%, var(--surface));
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
       }
       body {
-        max-width: 40rem;
-        margin: 0 auto;
-        padding: 3rem 1.25rem 8rem;
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 6% 180px, var(--blob-pink) 0 5rem, transparent 5.1rem),
+          radial-gradient(circle at 94% 120px, var(--blob-cyan) 0 6rem, transparent 6.1rem),
+          radial-gradient(circle at 92% 720px, var(--blob-yellow) 0 4.5rem, transparent 4.6rem),
+          radial-gradient(circle, var(--stud) 3px, transparent 3.5px) 0 0 / 24px 24px,
+          var(--surface);
+        color: var(--text);
+        font: 15px/1.65 var(--font-body);
       }
-      h1 {
-        margin-bottom: 0;
-        font-size: 2.2rem;
+      a {
+        color: var(--link);
+        text-decoration: none;
       }
-      .tagline {
-        margin-top: 0.25rem;
-        opacity: 0.7;
-      }
-      li span {
-        opacity: 0.65;
+      a:hover {
+        text-decoration: underline;
       }
       code {
+        font-family: var(--font-code);
         font-size: 0.9em;
       }
+      :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      .page {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 56px 20px 160px;
+      }
+
+      /* ---- Hero ---- */
+      .hero h1 {
+        margin: 0;
+        font: 900 clamp(34px, 7vw, 54px) / 1.1 var(--font-display);
+        letter-spacing: -0.01em;
+        color: var(--primary);
+        /* Letters standing on a stamp */
+        text-shadow: 0 5px 0 var(--primary-soft);
+      }
+      .hero h1 .dots {
+        display: inline-flex;
+        gap: 6px;
+        margin-inline-start: 12px;
+        vertical-align: middle;
+      }
+      .hero h1 .dots i {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 65%, black);
+      }
+      .hero p {
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 17px;
+      }
+      .hero p b {
+        color: var(--text);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 24px;
+      }
+
+      /* ---- Buttons: pills on a stamp in their own colour, 65% mixed with black ---- */
+      .btn {
+        --btn-color: var(--bg);
+        --btn-stamp: var(--stamp);
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 20px;
+        border: 2px solid var(--border);
+        border-radius: 999px;
+        background: var(--btn-color);
+        color: var(--text);
+        box-shadow: 0 4px 0 var(--btn-stamp);
+        translate: 0 -1px;
+        font: 700 15px var(--font-display);
+        cursor: pointer;
+        transition:
+          translate 0.08s,
+          box-shadow 0.08s,
+          filter 0.15s;
+      }
+      .btn:hover {
+        filter: brightness(0.97);
+        text-decoration: none;
+      }
+      .btn:active {
+        translate: 0 3px;
+        box-shadow: 0 0 0 var(--btn-stamp);
+      }
+      .btn.is-primary {
+        --btn-color: var(--primary);
+        --btn-stamp: color-mix(in srgb, var(--primary) 65%, black);
+        border-color: transparent;
+        color: var(--on-primary);
+      }
+      .btn svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+
+      /* ---- Flat panels (not pressable: no stamp) ---- */
+      .panel {
+        margin-top: 36px;
+        padding: 22px 26px;
+        border: 2px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--bg);
+      }
+      .panel h2 {
+        margin: 0 0 14px;
+        font: 800 13px var(--font-display);
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      /* Numbered steps, badge colours cycling like InPageEdit's */
+      .steps {
+        display: grid;
+        gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: step;
+      }
+      .steps li {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 14px;
+        align-items: center;
+        counter-increment: step;
+      }
+      .steps li::before {
+        content: counter(step);
+        grid-row: span 2;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 65%, black);
+        color: #fff;
+        font: 900 16px var(--font-display);
+      }
+      .steps b {
+        font: 700 16px var(--font-display);
+      }
+      .steps span {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .steps li:nth-child(6n + 1) { --c: #e91e63; }
+      .steps li:nth-child(6n + 2) { --c: #ff5722; }
+      .steps li:nth-child(6n + 3) { --c: #00a6a6; }
+      .steps li:nth-child(6n + 4) { --c: #2196f3; }
+      .steps li:nth-child(6n + 5) { --c: #ffb300; }
+      .steps li:nth-child(6n + 6) { --c: #7e57c2; }
+
+      pre {
+        margin: 0;
+        padding: 16px 18px;
+        border-radius: 12px;
+        background: var(--surface);
+        overflow-x: auto;
+        font: 13px/1.6 var(--font-code);
+      }
+      .panel p {
+        margin: 12px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
       footer {
-        margin-top: 3rem;
-        font-size: 0.85rem;
-        opacity: 0.7;
+        margin-top: 36px;
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .btn {
+          transition: none;
+        }
       }
     </style>
   </head>
   <body>
-    <h1>throw-my-head</h1>
-    <p class="tagline">
-      A squishy <a href="https://github.com/Jaciezyt/bot-avatar">bot-avatar</a> mascot you can
-      drag, fling and shake.<br />一个 QQ 软软、可以甩来甩去的 bot-avatar 看板娘。
-    </p>
+    <main class="page">
+      <header class="hero">
+        <h1>
+          throw-my-head<span class="dots" aria-hidden="true"
+            ><i style="--c: #e91e63"></i><i style="--c: #ffb300"></i><i style="--c: #2196f3"></i
+          ></span>
+        </h1>
+        <p>
+          A squishy <a href="https://github.com/Jaciezyt/bot-avatar">bot-avatar</a> mascot you can
+          drag, fling and shake.<br />
+          <b>一个 QQ 软软、可以甩来甩去的看板娘。</b>
+        </p>
+        <div class="actions">
+          <a class="btn is-primary" href="https://github.com/dragon-fish/throw-my-head">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"
+              />
+            </svg>
+            GitHub
+          </a>
+          <button class="btn" type="button" data-recall>把她叫回来 · Call her back</button>
+          <a class="btn" href="https://www.epb.wiki/about">将来过去时</a>
+        </div>
+      </header>
 
-    <p>She is in the bottom-left corner. Try: <span lang="zh">她在左下角，试试：</span></p>
-    <ul>
-      <li>Drag her around <span lang="zh">· 拖着走，她会弹簧一样跟着</span></li>
-      <li>Fling her into a wall <span lang="zh">· 甩出去撞墙，会被挤扁</span></li>
-      <li>Shake her hard <span lang="zh">· 来回摇晃，她会生气</span></li>
-      <li>Poke her (and keep poking) <span lang="zh">· 戳一下，再多戳几下</span></li>
-      <li>
-        Collapse her with the <code>–</code> button <span lang="zh">· 点 <code>–</code> 收起成小按钮</span>
-      </li>
-    </ul>
+      <section class="panel">
+        <h2>Try · 试试看</h2>
+        <ol class="steps">
+          <li><b>Drag her around</b><span>拖着走，她会像挂在弹簧上一样跟着，脸还会晃</span></li>
+          <li><b>Fling her into a wall</b><span>甩出去撞墙，会被挤扁一下再弹开</span></li>
+          <li><b>Shake her hard</b><span>使劲来回摇，她会生气</span></li>
+          <li><b>Poke her, and keep poking</b><span>戳一下她会开心，一直戳就生气了</span></li>
+          <li>
+            <b>Collapse her with the – button</b><span>点右上角的 – 收起成小按钮，眼睛会跟着你</span>
+          </li>
+        </ol>
+      </section>
 
-    <p>
-      <a href="https://github.com/dragon-fish/throw-my-head">GitHub</a> ·
-      <a href="https://www.epb.wiki/about">将来过去时</a>
-    </p>
+      <section class="panel">
+        <h2>Use · 用法</h2>
+        <pre><code>&lt;script type="module"&gt;
+  import 'https://cdn.jsdelivr.net/npm/@bot-avatar/core@0.1.1/src/bot-avatar.js'
+  import { createMascot } from 'https://cdn.jsdelivr.net/gh/dragon-fish/throw-my-head/throw-my-head.js'
 
-    <footer>
-      Code: MIT. The character Omain (梅因) and her avatar pack: ©
-      <a href="https://www.epb.wiki/about">dragon-fish</a>,
-      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
-    </footer>
+  createMascot({
+    characters: [{ id: 'mine', pack: '/avatars/mine.json', color: '#ea86dc' }],
+  })
+&lt;/script&gt;</code></pre>
+        <p>
+          Make a pack for your own character with the
+          <a href="https://bot-avatar.jaciezyt.com/#/maker">bot-avatar maker</a>. More options in the
+          <a href="https://github.com/dragon-fish/throw-my-head#readme">README</a>.
+          用 bot-avatar 制作页给自己的角色做一个头像包，更多选项见
+          <a href="https://github.com/dragon-fish/throw-my-head/blob/main/README.zh-CN.md">中文说明</a>。
+        </p>
+      </section>
+
+      <footer>
+        Code: <a href="https://github.com/dragon-fish/throw-my-head/blob/main/LICENSE">MIT</a>.
+        沃利杰诺·梅因 (Omain) and her avatar pack: ©
+        <a href="https://www.epb.wiki/about">dragon-fish</a>,
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
+      </footer>
+    </main>
 
     <script type="module">
       import 'https://cdn.jsdelivr.net/npm/@bot-avatar/core@0.1.1/src/bot-avatar.js'
       import { createMascot } from './throw-my-head.js'
 
-      createMascot({
+      const options = {
         characters: [
           {
             id: 'omain',
-            // Omain is CC BY-NC-SA 4.0. For your own site, use your own pack (make one at
-            // https://bot-avatar.jaciezyt.com/#/maker) and host it yourself.
+            // 沃利杰诺·梅因 (Omain) is CC BY-NC-SA 4.0. For your own site, use your own pack
+            // (make one at https://bot-avatar.jaciezyt.com/#/maker) and host it yourself.
             pack: 'https://r2.epb.wiki/bot-avatars/omain.json',
             color: '#ea86dc',
-            // Fox ears (she is a fox, not a dog!), behind the body.
             mini: `
               <path data-layer="back" class="tone" d="M8 15L9.5-2.5L21 5Z"/>
               <path data-layer="back" class="tone" d="M42 15L40.5-2.5L29 5Z"/>
@@ -86,6 +347,15 @@
               <path data-layer="back" class="inner" d="M39.5 9.5L38.8 1.5L33.5 5.5Z"/>`,
           },
         ],
+      }
+      let mascot = createMascot(options)
+
+      // Back to her corner, expanded: forget the stored position and collapsed state.
+      document.querySelector('[data-recall]').addEventListener('click', () => {
+        mascot.destroy()
+        localStorage.removeItem('throw-my-head:pos')
+        localStorage.removeItem('throw-my-head:collapsed')
+        mascot = createMascot(options)
       })
     </script>
   </body>
