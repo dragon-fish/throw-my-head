@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>throw-my-head</title>
+    <meta name="description" content="A squishy bot-avatar mascot you can drag, fling and shake." />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        line-height: 1.6;
+      }
+      body {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 3rem 1.25rem 8rem;
+      }
+      h1 {
+        margin-bottom: 0;
+        font-size: 2.2rem;
+      }
+      .tagline {
+        margin-top: 0.25rem;
+        opacity: 0.7;
+      }
+      li span {
+        opacity: 0.65;
+      }
+      code {
+        font-size: 0.9em;
+      }
+      footer {
+        margin-top: 3rem;
+        font-size: 0.85rem;
+        opacity: 0.7;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>throw-my-head</h1>
+    <p class="tagline">
+      A squishy <a href="https://github.com/Jaciezyt/bot-avatar">bot-avatar</a> mascot you can
+      drag, fling and shake.<br />一个 QQ 软软、可以甩来甩去的 bot-avatar 看板娘。
+    </p>
+
+    <p>She is in the bottom-left corner. Try: <span lang="zh">她在左下角，试试：</span></p>
+    <ul>
+      <li>Drag her around <span lang="zh">· 拖着走，她会弹簧一样跟着</span></li>
+      <li>Fling her into a wall <span lang="zh">· 甩出去撞墙，会被挤扁</span></li>
+      <li>Shake her hard <span lang="zh">· 来回摇晃，她会生气</span></li>
+      <li>Poke her (and keep poking) <span lang="zh">· 戳一下，再多戳几下</span></li>
+      <li>
+        Collapse her with the <code>–</code> button <span lang="zh">· 点 <code>–</code> 收起成小按钮</span>
+      </li>
+    </ul>
+
+    <p>
+      <a href="https://github.com/dragon-fish/throw-my-head">GitHub</a> ·
+      <a href="https://www.epb.wiki/about">将来过去时</a>
+    </p>
+
+    <footer>
+      Code: MIT. The character Omain (梅因) and her avatar pack: ©
+      <a href="https://www.epb.wiki/about">dragon-fish</a>,
+      <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.
+    </footer>
+
+    <script type="module">
+      import 'https://cdn.jsdelivr.net/npm/@bot-avatar/core@0.1.1/src/bot-avatar.js'
+      import { createMascot } from './throw-my-head.js'
+
+      createMascot({
+        characters: [
+          {
+            id: 'omain',
+            // Omain is CC BY-NC-SA 4.0. For your own site, use your own pack (make one at
+            // https://bot-avatar.jaciezyt.com/#/maker) and host it yourself.
+            pack: 'https://r2.epb.wiki/bot-avatars/omain.json',
+            color: '#ea86dc',
+            // Fox ears (she is a fox, not a dog!), behind the body.
+            mini: `
+              <path data-layer="back" class="tone" d="M8 15L9.5-2.5L21 5Z"/>
+              <path data-layer="back" class="tone" d="M42 15L40.5-2.5L29 5Z"/>
+              <path data-layer="back" class="inner" d="M10.5 9.5L11.2 1.5L16.5 5.5Z"/>
+              <path data-layer="back" class="inner" d="M39.5 9.5L38.8 1.5L33.5 5.5Z"/>`,
+          },
+        ],
+      })
+    </script>
+  </body>
+</html>

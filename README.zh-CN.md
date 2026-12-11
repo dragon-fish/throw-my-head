@@ -1,0 +1,102 @@
+# throw-my-head
+
+[English](README.md)
+
+一个 QQ 软软的 [bot-avatar](https://github.com/Jaciezyt/bot-avatar) 看板娘，任何网页都能放：她待在角落里，可以拖、可以甩、可以摇、可以戳。
+
+**演示：https://pages.epb.wiki/throw-my-head/**
+
+原本是给 [将来过去时](https://www.epb.wiki/about) 做的看板娘，在那里的每个页面上都能看到她。
+
+- **拖**：她像挂在弹簧上一样跟着指针，脸会随速度像果冻一样晃。
+- **甩**：拖动中松手，她会继续滑出去，撞到屏幕边缘弹回来，还会被挤扁一下。
+- **摇**：使劲来回摇，她会生气。
+- **戳**：点一下她会开心，一直戳就会生气。
+- **收起**：可以收起成角色配色的小按钮，按钮上的眼睛会跟着指针、会眨眼，点一下变回来。
+- 会记住你把她放在哪里、是不是收起了。传入多个角色时，每次打开页面随机选一个，所有角色都出现过之前不会重复。
+
+只有一个文件，纯 JavaScript（ES module），没有依赖，不需要构建。
+
+## 用法
+
+先加载 [@bot-avatar/core](https://www.npmjs.com/package/@bot-avatar/core)（它定义了 `<bot-avatar>`），再加载 `throw-my-head.js`：
+
+```html
+<script type="module">
+  import 'https://cdn.jsdelivr.net/npm/@bot-avatar/core@0.1.1/src/bot-avatar.js'
+  import { createMascot } from './throw-my-head.js'
+
+  createMascot({
+    characters: [{ id: 'mine', pack: '/avatars/mine.json', color: '#ea86dc' }],
+  })
+</script>
+```
+
+把 `throw-my-head.js` 复制到你的项目里，或者从 jsDelivr 引用：`https://cdn.jsdelivr.net/gh/dragon-fish/throw-my-head/throw-my-head.js`。
+
+你需要给自己的角色准备一个头像包（`.json`）：用 [bot-avatar 制作页](https://bot-avatar.jaciezyt.com/#/maker) 做一个，然后自己托管。
+
+## API
+
+### `createMascot(options)`
+
+| 选项 | 默认值 | 说明 |
+| --- | --- | --- |
+| `characters` | 必填 | 可选的角色，至少一个（见下文）。 |
+| `container` | `document.body` | 看板娘的元素放在哪里。 |
+| `storageKey` | `'throw-my-head'` | `localStorage` / `sessionStorage` 键名的前缀。 |
+
+返回 `{ element, character, destroy() }`：看板娘的根元素、这次选中的角色，以及移除看板娘和所有监听器的函数。
+
+### 角色
+
+| 字段 | | 说明 |
+| --- | --- | --- |
+| `id` | 必填 | 记在 `sessionStorage` 里，用来避免重复。 |
+| `pack` | 必填 | 头像包的 URL。 |
+| `color` | 必填 | 收起按钮的身体颜色。 |
+| `mini` | 可选 | 加在收起按钮上的 SVG：耳朵、角、呆毛…… |
+
+收起按钮画在 `0 0 50 42` 的 viewBox 上，身体是从 (1, 2) 到 (49, 41) 的圆润麻薯形，眼睛大约在 y = 11–22。在 `mini` 里：
+
+- `class="tone"` 用 `color` 填充和描边；
+- `class="inner"` 是浅色高光（35% 的白色）；
+- 带 `data-layer="back"` 的元素画在身体后面，其余画在身体前面。
+
+```js
+{
+  id: 'omain',
+  pack: 'https://example.com/omain.json',
+  color: '#ea86dc',
+  mini: `
+    <path data-layer="back" class="tone" d="M8 15L9.5-2.5L21 5Z"/>
+    <path data-layer="back" class="tone" d="M42 15L40.5-2.5L29 5Z"/>
+    <path data-layer="back" class="inner" d="M10.5 9.5L11.2 1.5L16.5 5.5Z"/>
+    <path data-layer="back" class="inner" d="M39.5 9.5L38.8 1.5L33.5 5.5Z"/>`,
+}
+```
+
+### 样式
+
+样式通过 `document.adoptedStyleSheets` 添加（所以 swup 这类会改写 `<head>` 的路由删不掉它），排在页面自己的样式之后。要调整看板娘，在 `:root` 或任意祖先元素上设置这些 CSS 变量：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `--tmh-size` | `100px` | 头像尺寸。 |
+| `--tmh-size-small` | `72px` | 屏幕宽度不超过 640px 时的头像尺寸。 |
+| `--tmh-z` | `35` | `z-index`。 |
+
+开启了 `prefers-reduced-motion` 时，她会直接跟着指针走，没有滑行、晃动和变形动画。
+
+## 开发
+
+```sh
+bun test
+```
+
+测试覆盖纯函数部分（物理、位置、选角色）。本地试演示页需要通过 http 打开这个文件夹，比如 `python3 -m http.server`。
+
+## 授权
+
+- 代码：[MIT](LICENSE)。
+- 演示用的角色梅因（Omain）及她的头像包（`https://r2.epb.wiki/bot-avatars/omain.json`）：© [dragon-fish](https://www.epb.wiki/about)，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)。在你自己的网站上请使用你自己的角色。
