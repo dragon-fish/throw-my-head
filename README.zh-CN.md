@@ -35,7 +35,7 @@
 </script>
 ```
 
-把 `throw-my-head.js` 复制到你的项目里，或者从 jsDelivr 引用：`https://cdn.jsdelivr.net/gh/dragon-fish/throw-my-head/throw-my-head.js`。
+把 `throw-my-head.js` 复制到你的项目里，或者从 jsDelivr 引用：`https://cdn.jsdelivr.net/gh/dragon-fish/throw-my-head/throw-my-head.js`。用打包工具的话可以直接从 GitHub 安装（没有发到 npm），比如 `pnpm add github:dragon-fish/throw-my-head#v0.1.1`，然后 `import { createMascot } from 'throw-my-head'`，自带类型声明。
 
 你需要给自己的角色准备一个头像包（`.json`）：用 [bot-avatar 制作页](https://bot-avatar.jaciezyt.com/#/maker) 做一个，然后自己托管。
 
@@ -110,6 +110,7 @@
 
 ```sh
 bun test
+bun run types   # 改了 JSDoc 之后重新生成 throw-my-head.d.ts
 ```
 
 测试覆盖纯函数部分（物理、位置、选角色）。本地试演示页需要通过 http 打开这个文件夹，比如 `python3 -m http.server`。`record.html` 是录上面那种演示片段用的空白舞台：她一开始就在窗口正中，按 <kbd>R</kbd> 让她弹回正中，录的片段可以首尾同帧。

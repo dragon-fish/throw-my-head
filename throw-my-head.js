@@ -337,7 +337,13 @@ const CSS = /* css */ `
 @media (max-width: 640px) { .tmh:not(.tmh-collapsed) { width: var(--tmh-size-small, 72px); height: var(--tmh-size-small, 72px); } }
 
 .tmh-avatar { width: 100%; height: 100%; transform-origin: 50% 50%; filter: drop-shadow(0 6px 10px rgb(0 0 0 / .18)); }
-.tmh-avatar bot-avatar { display: block; width: 100%; }
+.tmh-avatar bot-avatar { display: block; position: relative; width: 100%; aspect-ratio: 1; }
+/* core 0.1.x puts its own base rules for the canvas in <head>, where SPA routers that sync
+   <head> (swup's head plugin, …) remove them; the canvas then shows at its pixel size. */
+.tmh-avatar bot-avatar > canvas {
+  position: absolute; inset: calc(-1 * var(--bot-avatar-bleed, 0%));
+  width: calc(100% + 2 * var(--bot-avatar-bleed, 0%)); height: auto; aspect-ratio: 1; pointer-events: none;
+}
 
 .tmh-hide {
   position: absolute; top: 6px; right: 6px; display: grid; place-items: center;

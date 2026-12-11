@@ -1,17 +1,24 @@
 {
   "name": "throw-my-head",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "A squishy bot-avatar mascot you can drag, fling and shake",
   "license": "MIT",
   "type": "module",
-  "exports": "./throw-my-head.js",
+  "exports": {
+    ".": {
+      "types": "./throw-my-head.d.ts",
+      "default": "./throw-my-head.js"
+    }
+  },
   "files": [
-    "throw-my-head.js"
+    "throw-my-head.js",
+    "throw-my-head.d.ts"
   ],
   "repository": "github:dragon-fish/throw-my-head",
   "homepage": "https://pages.epb.wiki/throw-my-head/",
   "scripts": {
-    "test": "bun test"
+    "test": "bun test",
+    "types": "bunx -p typescript@5 tsc throw-my-head.js --allowJs --declaration --emitDeclarationOnly --lib es2022,dom --target es2022 --outDir ."
   }
 }

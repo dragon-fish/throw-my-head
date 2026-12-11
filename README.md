@@ -35,7 +35,7 @@ Load [@bot-avatar/core](https://www.npmjs.com/package/@bot-avatar/core) (it defi
 </script>
 ```
 
-Copy `throw-my-head.js` into your project, or import it from jsDelivr: `https://cdn.jsdelivr.net/gh/dragon-fish/throw-my-head/throw-my-head.js`.
+Copy `throw-my-head.js` into your project, or import it from jsDelivr: `https://cdn.jsdelivr.net/gh/dragon-fish/throw-my-head/throw-my-head.js`. With a bundler, install it from GitHub (it is not on npm), e.g. `pnpm add github:dragon-fish/throw-my-head#v0.1.1`, and `import { createMascot } from 'throw-my-head'`; types come with it.
 
 You need an avatar pack (`.json`) for your character: make one with the [bot-avatar maker](https://bot-avatar.jaciezyt.com/#/maker), and host it yourself.
 
@@ -110,6 +110,7 @@ The styles are added with `document.adoptedStyleSheets` (so routers that rewrite
 
 ```sh
 bun test
+bun run types   # regenerate throw-my-head.d.ts after changing the JSDoc
 ```
 
 The tests cover the pure functions (physics, positions, picking a character). To try the demo locally, serve the folder over http, e.g. `python3 -m http.server`. `record.html` is a bare stage for recording clips like the one above: she starts in the middle of the window, and <kbd>R</kbd> springs her back there, so a take can end on its first frame.
