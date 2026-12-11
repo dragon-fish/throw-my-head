@@ -48,7 +48,15 @@ You need an avatar pack (`.json`) for your character: make one with the [bot-ava
 | `container` | `document.body` | Where the mascot's element goes. |
 | `storageKey` | `'throw-my-head'` | Prefix of the `localStorage` / `sessionStorage` keys. |
 
-Returns `{ element, character, destroy() }`: the mascot's root element, the character that was picked, and a function that removes the mascot and its listeners.
+Returns an object with:
+
+| | |
+| --- | --- |
+| `element` | The mascot's root element. |
+| `character` | The character that was picked. |
+| `moveTo(x, y)` | Spring her over to `(x, y)`, her top-left corner in viewport px (kept on screen), wobbling on the way like when dragged. |
+| `setCollapsed(collapsed)` | Collapse her to the button (`true`) or expand her (`false`), with the morph. Returns a promise. |
+| `destroy()` | Remove the mascot and its listeners. |
 
 ### Characters
 
@@ -96,7 +104,7 @@ The styles are added with `document.adoptedStyleSheets` (so routers that rewrite
 bun test
 ```
 
-The tests cover the pure functions (physics, positions, picking a character). To try the demo locally, serve the folder over http, e.g. `python3 -m http.server`. `record.html` is a bare stage for recording clips like the one above: she starts in the middle of the window, and <kbd>R</kbd> puts her back there, so a take can end on its first frame.
+The tests cover the pure functions (physics, positions, picking a character). To try the demo locally, serve the folder over http, e.g. `python3 -m http.server`. `record.html` is a bare stage for recording clips like the one above: she starts in the middle of the window, and <kbd>R</kbd> springs her back there, so a take can end on its first frame.
 
 ## License
 

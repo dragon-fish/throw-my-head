@@ -47,7 +47,7 @@
   </head>
   <body>
     <div id="hint">
-      <b id="size"></b> · <b>H</b> 隐藏提示 · <b>R</b> 回到正中 · <b>+ / −</b> 调大小
+      <b id="size"></b> · <b>H</b> 隐藏提示 · <b>R</b> 弹回正中 · <b>+ / −</b> 调大小
     </div>
     <script type="module">
       import 'https://cdn.jsdelivr.net/npm/@bot-avatar/core@0.1.1/src/bot-avatar.js'
@@ -85,29 +85,22 @@
       applySize()
 
       // Every take starts and ends on the same frame: expanded, in the middle of the window.
-      let mascot = null
-      const reset = () => {
-        const x = Math.round((innerWidth - size) / 2)
-        const y = Math.round((innerHeight - size) / 2)
-        localStorage.setItem(`${KEY}:pos`, JSON.stringify({ h: 'l', x, v: 't', y }))
-        localStorage.removeItem(`${KEY}:collapsed`)
-        const el = mascot?.element
-        if (el && !el.classList.contains('tmh-collapsed')) {
-          // Expanded: just move her. Rebuilding would restart the WebGL avatar (blank frames).
-          // (The mascot's own idea of her position goes stale until she is next dragged.)
-          Object.assign(el.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto' })
-          return
-        }
-        mascot?.destroy()
-        mascot = createMascot(options)
-        // No fade-in: she is simply there.
-        const fresh = mascot.element
-        fresh.style.transition = 'none'
-        fresh.classList.remove('tmh-away')
-        void fresh.offsetWidth
-        fresh.style.transition = ''
+      const middle = () => [Math.round((innerWidth - size) / 2), Math.round((innerHeight - size) / 2)]
+      const [x, y] = middle()
+      localStorage.setItem(`${KEY}:pos`, JSON.stringify({ h: 'l', x, v: 't', y }))
+      localStorage.removeItem(`${KEY}:collapsed`)
+      const mascot = createMascot(options)
+      // No fade-in on load: she is simply there.
+      mascot.element.style.transition = 'none'
+      mascot.element.classList.remove('tmh-away')
+      void mascot.element.offsetWidth
+      mascot.element.style.transition = ''
+
+      // R: expand if needed, then spring back to the middle.
+      const reset = async () => {
+        await mascot.setCollapsed(false)
+        mascot.moveTo(...middle())
       }
-      reset()
 
       addEventListener('keydown', (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return

@@ -48,7 +48,15 @@
 | `container` | `document.body` | 看板娘的元素放在哪里。 |
 | `storageKey` | `'throw-my-head'` | `localStorage` / `sessionStorage` 键名的前缀。 |
 
-返回 `{ element, character, destroy() }`：看板娘的根元素、这次选中的角色，以及移除看板娘和所有监听器的函数。
+返回一个对象：
+
+| | |
+| --- | --- |
+| `element` | 看板娘的根元素。 |
+| `character` | 这次选中的角色。 |
+| `moveTo(x, y)` | 用弹簧把她拉到 `(x, y)`（她的左上角，视口坐标 px，会限制在屏幕内），路上会像被拖动时一样晃。 |
+| `setCollapsed(collapsed)` | 收起成小按钮（`true`）或展开（`false`），带变形过渡。返回 Promise。 |
+| `destroy()` | 移除看板娘和所有监听器。 |
 
 ### 角色
 
@@ -96,7 +104,7 @@
 bun test
 ```
 
-测试覆盖纯函数部分（物理、位置、选角色）。本地试演示页需要通过 http 打开这个文件夹，比如 `python3 -m http.server`。`record.html` 是录上面那种演示片段用的空白舞台：她一开始就在窗口正中，按 <kbd>R</kbd> 回到正中，录的片段可以首尾同帧。
+测试覆盖纯函数部分（物理、位置、选角色）。本地试演示页需要通过 http 打开这个文件夹，比如 `python3 -m http.server`。`record.html` 是录上面那种演示片段用的空白舞台：她一开始就在窗口正中，按 <kbd>R</kbd> 让她弹回正中，录的片段可以首尾同帧。
 
 ## 授权
 

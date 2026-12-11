@@ -32,6 +32,8 @@
      container,   // 可选，默认 document.body
      storageKey,  // 可选，localStorage / sessionStorage 键名前缀，默认 'throw-my-head'
    })
+   mascot.moveTo(x, y)        // 用拖拽的弹簧把她拉到 (x, y)（左上角，视口 px，限制在屏幕内）
+   await mascot.setCollapsed(true | false) // 代码收起 / 展开，带变形过渡
    mascot.destroy()
    ```
    - `pack`：头像包 URL。

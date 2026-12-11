@@ -393,7 +393,13 @@ const writeJSON = (store, key, value) => {
 /**
  * Put the mascot on the page.
  * @param {MascotOptions} options
- * @returns {{ element: HTMLElement, character: Character, destroy(): void }}
+ * @returns {{
+ *   element: HTMLElement,
+ *   character: Character,
+ *   moveTo(x: number, y: number): void,
+ *   setCollapsed(collapsed: boolean): Promise<void>,
+ *   destroy(): void,
+ * }}
  */
 export const createMascot = ({ characters, container = document.body, storageKey = 'throw-my-head' }) => {
   if (!characters?.length) throw new Error('throw-my-head: `characters` must list at least one character')
@@ -829,6 +835,22 @@ export const createMascot = ({ characters, container = document.body, storageKey
   return {
     element: root,
     character,
+    /** Spring her over to (x, y): her top-left corner, in viewport px, kept on screen. */
+    moveTo(x, y) {
+      if (drag) return
+      if (!motionFrame) Object.assign(body, { x: root.offsetLeft, y: root.offsetTop, vx: 0, vy: 0 })
+      const { maxX, maxY } = bounds()
+      target = { x: Math.min(Math.max(x, 0), maxX), y: Math.min(Math.max(y, 0), maxY) }
+      if (reducedMotion.matches) {
+        Object.assign(body, { ...target, vx: 0, vy: 0 })
+        place()
+        savePosition()
+      } else {
+        startMotion()
+      }
+    },
+    /** Collapse to the button or expand back, with the same morph as the buttons. */
+    setCollapsed,
     destroy() {
       ac.abort()
       timers.forEach(clearTimeout)
