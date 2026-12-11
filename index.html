@@ -283,6 +283,7 @@
             </svg>
             GitHub
           </a>
+          <button class="btn" type="button" data-crazy>让她发疯 · Drive her crazy</button>
           <button class="btn" type="button" data-recall>把她叫回来 · Call her back</button>
           <a class="btn" href="https://www.epb.wiki/about">将来过去时</a>
         </div>
@@ -298,6 +299,7 @@
           <li>
             <b>Collapse her with the – button</b><span>点右上角的 – 收起成小按钮，眼睛会跟着你</span>
           </li>
+          <li><b>Poke her ten times, fast</b><span>3 秒内连戳 10 下，她会发疯满屏乱跑</span></li>
         </ol>
       </section>
 
@@ -349,6 +351,8 @@
         ],
       }
       let mascot = createMascot(options)
+
+      document.querySelector('[data-crazy]').addEventListener('click', () => mascot.crazy())
 
       // Back to her corner, expanded: forget the stored position and collapsed state.
       document.querySelector('[data-recall]').addEventListener('click', () => {

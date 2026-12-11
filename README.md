@@ -14,6 +14,7 @@ Made for the mascot of [将来过去时 (EPB Universe)](https://www.epb.wiki/abo
 - **Fling**: let go while moving and she glides on, bounces off the edges of the screen, and gets squashed against them for a moment.
 - **Shake**: shake her hard and she gets angry.
 - **Poke**: a click makes her happy; keep poking and she gets angry.
+- **Go crazy**: poke her ten times in a row and she loses it, racing around the screen in wobbly curves and bouncing off the walls, until she runs out of steam (or you catch her).
 - **Collapse**: she folds into a small button in her own color, whose eyes follow the pointer and blink. It morphs back when clicked.
 - She remembers where you left her and whether she was collapsed. With several characters, one is picked on each page load, with no repeats until all of them have shown up.
 
@@ -47,6 +48,8 @@ You need an avatar pack (`.json`) for your character: make one with the [bot-ava
 | `characters` | required | The characters to pick from, at least one (see below). |
 | `container` | `document.body` | Where the mascot's element goes. |
 | `storageKey` | `'throw-my-head'` | Prefix of the `localStorage` / `sessionStorage` keys. |
+| `hidden` | `false` | Start hidden (see `setHidden`). The avatar and its pack load only once she is first shown expanded. |
+| `labels` | English | `{ poke, collapse, expand }`: the tooltip and accessible labels. |
 
 Returns an object with:
 
@@ -56,6 +59,9 @@ Returns an object with:
 | `character` | The character that was picked. |
 | `moveTo(x, y)` | Spring her over to `(x, y)`, her top-left corner in viewport px (kept on screen), wobbling on the way like when dragged. |
 | `setCollapsed(collapsed)` | Collapse her to the button (`true`) or expand her (`false`), with the morph. Returns a promise. |
+| `setHidden(hidden)` | Fade her out (she stops catching the pointer) or back in. |
+| `crazy(duration)` | Drive her crazy for `duration` ms (default 6000). |
+| `calmDown()` | End a crazy run early; she glides to a stop. |
 | `destroy()` | Remove the mascot and its listeners. |
 
 ### Characters
@@ -95,8 +101,10 @@ The styles are added with `document.adoptedStyleSheets` (so routers that rewrite
 | `--tmh-size` | `100px` | Size of the avatar. |
 | `--tmh-size-small` | `72px` | Size of the avatar on screens up to 640px wide. |
 | `--tmh-z` | `35` | `z-index`. |
+| `--tmh-button-bg` | white, 85% | Background of the round collapse button. |
+| `--tmh-button-color` | `#555` | Its icon color. |
 
-`prefers-reduced-motion` is respected: she follows the pointer directly, with no glide, wobble or morph.
+`prefers-reduced-motion` is respected: she follows the pointer directly, with no glide, wobble, morph or crazy run.
 
 ## Development
 

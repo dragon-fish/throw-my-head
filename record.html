@@ -47,7 +47,7 @@
   </head>
   <body>
     <div id="hint">
-      <b id="size"></b> · <b>H</b> 隐藏提示 · <b>R</b> 弹回正中 · <b>+ / −</b> 调大小
+      <b id="size"></b> · <b>H</b> 隐藏提示 · <b>R</b> 弹回正中 · <b>X</b> 发疯 · <b>+ / −</b> 调大小
     </div>
     <script type="module">
       import 'https://cdn.jsdelivr.net/npm/@bot-avatar/core@0.1.1/src/bot-avatar.js'
@@ -107,6 +107,7 @@
         const k = e.key.toLowerCase()
         if (k === 'h') document.body.classList.toggle('clean')
         else if (k === 'r') reset()
+        else if (k === 'x') mascot.crazy()
         else if (k === '+' || k === '=') (size += 10), applySize()
         else if (k === '-') (size = Math.max(40, size - 10)), applySize()
       })

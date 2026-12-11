@@ -8,6 +8,7 @@ import {
   releaseVelocity,
   springSettled,
   squashKeyframes,
+  stepCrazy,
   stepGlide,
   stepSpring,
 } from './throw-my-head.js'
@@ -200,5 +201,45 @@ describe('pickUnseen', () => {
     const { pick, seen } = pickUnseen(POOL, ['gone', 'a', 'b', 'c'], () => 0)
     expect(pick).toBe('d')
     expect(seen).toEqual(['a', 'b', 'c', 'd'])
+  })
+})
+
+describe('stepCrazy', () => {
+  const run = (steps, random) => {
+    let c = { x: 200, y: 150, heading: 0.3, turn: 0 }
+    const out = []
+    for (let i = 0; i < steps; i++) {
+      c = stepCrazy(c, 16, 400, 300, random)
+      out.push(c)
+    }
+    return out
+  }
+
+  it('keeps a constant speed and stays on screen', () => {
+    for (const s of run(2000, Math.random)) {
+      expect(Math.hypot(s.vx, s.vy)).toBeCloseTo(1.4)
+      expect(s.x).toBeGreaterThanOrEqual(0)
+      expect(s.x).toBeLessThanOrEqual(400)
+      expect(s.y).toBeGreaterThanOrEqual(0)
+      expect(s.y).toBeLessThanOrEqual(300)
+    }
+  })
+
+  it('curves gradually between walls instead of jumping', () => {
+    const steps = run(2000, Math.random)
+    for (let i = 1; i < steps.length; i++) {
+      if (steps[i].hitX || steps[i].hitY) continue
+      const d = Math.atan2(Math.sin(steps[i].heading - steps[i - 1].heading), Math.cos(steps[i].heading - steps[i - 1].heading))
+      expect(Math.abs(d)).toBeLessThanOrEqual(0.004 * 16 + 1e-9)
+    }
+    // …and does turn: not a straight line
+    expect(steps.some((s) => Math.abs(s.turn) > 0.001)).toBe(true)
+  })
+
+  it('reflects off a wall without losing speed', () => {
+    const s = stepCrazy({ x: 398, y: 150, heading: 0, turn: 0 }, 16, 400, 300, () => 0.5)
+    expect(s.x).toBe(400)
+    expect(s.hitX).toBeCloseTo(1.4)
+    expect(s.vx).toBeCloseTo(-1.4)
   })
 })

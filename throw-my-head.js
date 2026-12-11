@@ -214,6 +214,52 @@ export const jellyTransform = (vx, vy) => {
   )
 }
 
+/** @typedef {{ x: number, y: number, heading: number, turn: number }} Crazy */
+
+const CRAZY_SPEED = 1.4 // px/ms
+// The turning rate is a mean-reverting random walk: it wanders around straight ahead, about
+// ±0.0015 rad/ms (~90°/s) typically, so she runs in curves that keep changing.
+const CRAZY_TURN_JITTER = 0.00026 // random change in the turning rate, rad/ms per √ms
+const CRAZY_MAX_TURN = 0.004 // rad/ms: the tightest curve
+const CRAZY_TURN_KEEP = 0.995 // turning rate kept per ms (drifts back toward straight)
+
+/**
+ * Advance a crazy run by dt ms inside [0, maxX] × [0, maxY]: constant speed along a heading
+ * whose turning rate wanders at random, so she runs in curves. Walls reflect her without loss.
+ * hitX / hitY: the velocity at the moment she struck an edge this step (0 = no hit).
+ * @param {Crazy} c
+ * @param {number} dt
+ * @param {number} maxX
+ * @param {number} maxY
+ * @param {() => number} [random]
+ * @returns {Crazy & { vx: number, vy: number, hitX: number, hitY: number }}
+ */
+export const stepCrazy = (c, dt, maxX, maxY, random = Math.random) => {
+  let { x, y, heading, turn } = c
+  turn += (random() - 0.5) * 2 * CRAZY_TURN_JITTER * Math.sqrt(dt)
+  turn *= Math.pow(CRAZY_TURN_KEEP, dt)
+  turn = Math.max(-CRAZY_MAX_TURN, Math.min(CRAZY_MAX_TURN, turn))
+  heading += turn * dt
+  let vx = Math.cos(heading) * CRAZY_SPEED
+  let vy = Math.sin(heading) * CRAZY_SPEED
+  x += vx * dt
+  y += vy * dt
+  let hitX = 0
+  let hitY = 0
+  if (x < 0 || x > maxX) {
+    x = x < 0 ? 0 : maxX
+    hitX = vx
+    vx = -vx
+  }
+  if (y < 0 || y > maxY) {
+    y = y < 0 ? 0 : maxY
+    hitY = vy
+    vy = -vy
+  }
+  if (hitX || hitY) heading = Math.atan2(vy, vx)
+  return { x, y, heading, turn, vx, vy, hitX, hitY }
+}
+
 // ---- Position: distances from the two nearest viewport edges -------------------------------
 // So she keeps hugging her corner when the window resizes or she changes size (collapsed).
 
@@ -296,7 +342,7 @@ const CSS = /* css */ `
 .tmh-hide {
   position: absolute; top: 6px; right: 6px; display: grid; place-items: center;
   width: 22px; height: 22px; padding: 0; border: 0; border-radius: 999px;
-  background: rgb(255 255 255 / .85); color: #555; box-shadow: 0 1px 4px rgb(0 0 0 / .15);
+  background: var(--tmh-button-bg, rgb(255 255 255 / .85)); color: var(--tmh-button-color, #555); box-shadow: 0 1px 4px rgb(0 0 0 / .15);
   cursor: pointer; opacity: 0; transition: opacity .2s;
 }
 .tmh-hide svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
@@ -362,6 +408,10 @@ const MINI_HTML = `
  * @property {Character[]} characters One is picked per page load, no repeats until all have shown.
  * @property {HTMLElement} [container] Default: document.body.
  * @property {string} [storageKey] Prefix for the localStorage / sessionStorage keys.
+ * @property {boolean} [hidden] Start hidden (see setHidden). The avatar is not created, nor its
+ *   pack loaded, until she is first shown expanded.
+ * @property {{ poke?: string, collapse?: string, expand?: string }} [labels] Tooltip and
+ *   accessible labels. Default: 'Poke me', 'Collapse', 'Expand'.
  */
 
 /**
@@ -398,10 +448,19 @@ const writeJSON = (store, key, value) => {
  *   character: Character,
  *   moveTo(x: number, y: number): void,
  *   setCollapsed(collapsed: boolean): Promise<void>,
+ *   setHidden(hidden: boolean): void,
+ *   crazy(duration?: number): void,
+ *   calmDown(): void,
  *   destroy(): void,
  * }}
  */
-export const createMascot = ({ characters, container = document.body, storageKey = 'throw-my-head' }) => {
+export const createMascot = ({
+  characters,
+  container = document.body,
+  storageKey = 'throw-my-head',
+  hidden: startHidden = false,
+  labels = {},
+}) => {
   if (!characters?.length) throw new Error('throw-my-head: `characters` must list at least one character')
   adoptStyles()
 
@@ -430,16 +489,20 @@ export const createMascot = ({ characters, container = document.body, storageKey
   root.className = 'tmh tmh-away'
   root.style.setProperty('--tmh-color', character.color)
   root.innerHTML = `
-    <div class="tmh-avatar" title="Poke me"></div>
-    <button class="tmh-hide" type="button" aria-label="Collapse">
+    <div class="tmh-avatar"></div>
+    <button class="tmh-hide" type="button">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8"/></svg>
     </button>
-    <button class="tmh-mini" type="button" aria-label="Expand">${MINI_HTML}</button>`
+    <button class="tmh-mini" type="button">${MINI_HTML}</button>`
   const slot = /** @type {HTMLElement} */ (root.querySelector('.tmh-avatar'))
   const mini = /** @type {HTMLElement} */ (root.querySelector('.tmh-mini'))
   const hide = /** @type {HTMLElement} */ (root.querySelector('.tmh-hide'))
   const eyes = /** @type {SVGGElement} */ (root.querySelector('.tmh-eyes'))
   const cheeks = /** @type {SVGGElement} */ (root.querySelector('.tmh-cheeks'))
+  const text = { poke: 'Poke me', collapse: 'Collapse', expand: 'Expand', ...labels }
+  slot.title = text.poke
+  hide.setAttribute('aria-label', text.collapse)
+  mini.setAttribute('aria-label', text.expand)
   if (character.mini) {
     const parsed = document.createElementNS(SVG_NS, 'g')
     parsed.innerHTML = character.mini
@@ -468,11 +531,13 @@ export const createMascot = ({ characters, container = document.body, storageKey
   }
   addEventListener('resize', applyAnchor, { signal })
 
+  let hidden = startHidden
+
   // The avatar (and its pack) loads only once she is first shown expanded.
   const render = () => {
     root.classList.toggle('tmh-collapsed', collapsed)
     applyAnchor()
-    if (!collapsed && !avatar) {
+    if (!collapsed && !hidden && !avatar) {
       avatar = /** @type {BotAvatarElement} */ (document.createElement('bot-avatar'))
       avatar.setAttribute('pack', character.pack)
       avatar.setAttribute('track', 'page')
@@ -489,7 +554,7 @@ export const createMascot = ({ characters, container = document.body, storageKey
     addEventListener('touchstart', () => ((touching = true), (el.track = 'page')), { passive: true, signal })
     addEventListener('touchend', () => (touching = false), { passive: true, signal })
     const id = setInterval(() => {
-      if (touching || collapsed || document.hidden) return
+      if (touching || collapsed || hidden || document.hidden) return
       el.track = null
       el.idle = [Math.round(Math.random() * 40 - 20), Math.round(Math.random() * 20 - 12)]
     }, 2600)
@@ -515,7 +580,7 @@ export const createMascot = ({ characters, container = document.body, storageKey
   addEventListener(
     'pointermove',
     (e) => {
-      if (!collapsed || lookFrame) return
+      if (!collapsed || hidden || lookFrame) return
       lookFrame = requestAnimationFrame(() => {
         lookFrame = 0
         lookAt(e.clientX, e.clientY)
@@ -534,7 +599,7 @@ export const createMascot = ({ characters, container = document.body, storageKey
 
   const scheduleBlink = () =>
     later(() => {
-      if (collapsed && !document.hidden && !reducedMotion.matches) {
+      if (collapsed && !hidden && !document.hidden && !reducedMotion.matches) {
         eyes.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(0.1)' }, { transform: 'scaleY(1)' }], {
           duration: 220,
           easing: 'ease-in-out',
@@ -623,11 +688,17 @@ export const createMascot = ({ characters, container = document.body, storageKey
   // ---- Poke, anger ----
   /** @type {number[]} */
   let pokes = []
+  // 4 pokes within 2s make her cross; 10 within 3s drive her crazy.
   const poke = () => {
     if (!avatar) return
     const now = Date.now()
-    pokes = pokes.filter((t) => now - t < 2000).concat(now)
-    void avatar.play(pokes.length >= 4 ? 'angry' : 'happy')
+    pokes = pokes.filter((t) => now - t < 3000).concat(now)
+    if (pokes.length >= 10) {
+      pokes = []
+      crazy()
+      return
+    }
+    void avatar.play(pokes.filter((t) => now - t < 2000).length >= 4 ? 'angry' : 'happy')
   }
 
   // Shaken while dragged: she gets cross (the collapsed button slants its eyes and shudders).
@@ -687,13 +758,43 @@ export const createMascot = ({ characters, container = document.body, storageKey
     if (frames) el.animate(frames, { duration: 320, easing: 'ease-out', composite: 'add' })
   }
 
+  // ---- Crazy: running around the screen in wandering curves ----
+  /** @type {{ until: number, heading: number, turn: number } | null} */
+  let crazyRun = null
+
+  const crazy = (duration = 6000) => {
+    if (reducedMotion.matches || drag) return
+    if (!motionFrame) Object.assign(body, { x: root.offsetLeft, y: root.offsetTop, vx: 0, vy: 0 })
+    target = null
+    crazyRun = { until: performance.now() + duration, heading: Math.random() * Math.PI * 2, turn: 0 }
+    if (collapsed) root.classList.add('tmh-angry')
+    else void avatar?.play('angry')
+    startMotion()
+  }
+
+  // Back to an ordinary glide: friction brings her to a stop.
+  const calmDown = () => {
+    if (!crazyRun) return
+    crazyRun = null
+    root.classList.remove('tmh-angry')
+  }
+
   /** @param {number} now */
   const tick = (now) => {
-    const dt = Math.min(now - lastTick, 32)
+    // A rAF timestamp is the frame's start, which can precede the performance.now() taken when
+    // the loop was started: never step backwards (crazy's √dt would turn everything to NaN).
+    const dt = Math.max(0, Math.min(now - lastTick, 32))
     lastTick = now
     const { maxX, maxY } = bounds()
     let done = false
-    if (target) {
+    if (crazyRun && now >= crazyRun.until) calmDown()
+    if (crazyRun) {
+      const c = stepCrazy({ x: body.x, y: body.y, ...crazyRun }, dt, maxX, maxY)
+      Object.assign(body, { x: c.x, y: c.y, vx: c.vx, vy: c.vy })
+      crazyRun.heading = c.heading
+      crazyRun.turn = c.turn
+      if (c.hitX || c.hitY) squash(c.hitX, c.hitY)
+    } else if (target) {
       Object.assign(body, stepSpring(body, target.x, target.y, dt))
       // Dragged into an edge: stop there (the spring overshoot would push through it).
       let hitX = 0
@@ -742,6 +843,7 @@ export const createMascot = ({ characters, container = document.body, storageKey
     'pointerdown',
     (e) => {
       if (e.button !== 0 || hide.contains(/** @type {Node} */ (e.target))) return
+      calmDown() // caught her
       if (!motionFrame) Object.assign(body, { x: root.offsetLeft, y: root.offsetTop, vx: 0, vy: 0 })
       drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: root.offsetLeft, oy: root.offsetTop, moved: false, samples: [] }
       shake.reset()
@@ -830,7 +932,7 @@ export const createMascot = ({ characters, container = document.body, storageKey
 
   // ---- Show ----
   render()
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('tmh-away')))
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.toggle('tmh-away', hidden)))
 
   return {
     element: root,
@@ -851,6 +953,17 @@ export const createMascot = ({ characters, container = document.body, storageKey
     },
     /** Collapse to the button or expand back, with the same morph as the buttons. */
     setCollapsed,
+    /** Fade out (and stop catching the pointer) or back in. */
+    setHidden(next) {
+      hidden = next
+      if (next) calmDown()
+      root.classList.toggle('tmh-away', next)
+      render()
+    },
+    /** Drive her crazy for `duration` ms: she runs around the screen, then glides to a stop. */
+    crazy,
+    /** End a crazy run early. */
+    calmDown,
     destroy() {
       ac.abort()
       timers.forEach(clearTimeout)
