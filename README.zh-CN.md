@@ -99,4 +99,4 @@ bun test
 ## 授权
 
 - 代码：[MIT](LICENSE)。
-- 演示用的角色沃利杰诺·梅因（Omain）及她的头像包（`https://r2.epb.wiki/bot-avatars/omain.json`）：© [dragon-fish](https://www.epb.wiki/about)，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)。在你自己的网站上请使用你自己的角色。
+- 演示用的角色沃利杰诺·梅因（Original Main）及她的头像包（`https://r2.epb.wiki/bot-avatars/omain.json`）：© [dragon-fish](https://www.epb.wiki/about)，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans)。在你自己的网站上请使用你自己的角色。
