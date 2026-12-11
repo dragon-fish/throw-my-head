@@ -4,6 +4,8 @@
 
 A squishy [bot-avatar](https://github.com/Jaciezyt/bot-avatar) mascot for any web page: she sits in a corner, and you can drag her, fling her, shake her and poke her.
 
+[![Dragging, flinging, poking, shaking and collapsing her](docs/demo.gif)](https://pages.epb.wiki/throw-my-head/)
+
 **Demo: https://pages.epb.wiki/throw-my-head/**
 
 Made for the mascot of [将来过去时 (EPB Universe)](https://www.epb.wiki/about), where she lives on every page.
