@@ -4,7 +4,7 @@
 
 A squishy [bot-avatar](https://github.com/Jaciezyt/bot-avatar) mascot for any web page: she sits in a corner, and you can drag her, fling her, shake her and poke her.
 
-[![Dragging, flinging, poking, shaking and collapsing her](docs/demo.gif)](https://pages.epb.wiki/throw-my-head/)
+[![Dragging, flinging, poking, shaking and collapsing her](docs/demo.webp)](https://pages.epb.wiki/throw-my-head/)
 
 **Demo: https://pages.epb.wiki/throw-my-head/**
 

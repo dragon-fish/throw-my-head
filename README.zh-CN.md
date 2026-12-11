@@ -4,7 +4,7 @@
 
 一个 QQ 软软的 [bot-avatar](https://github.com/Jaciezyt/bot-avatar) 看板娘，任何网页都能放：她待在角落里，可以拖、可以甩、可以摇、可以戳。
 
-[![拖动、甩出、戳、摇晃、收起她](docs/demo.gif)](https://pages.epb.wiki/throw-my-head/)
+[![拖动、甩出、戳、摇晃、收起她](docs/demo.webp)](https://pages.epb.wiki/throw-my-head/)
 
 **演示：https://pages.epb.wiki/throw-my-head/**
 
