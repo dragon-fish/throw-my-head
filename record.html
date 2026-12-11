@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>throw-my-head · record</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        background:
+          radial-gradient(circle at 8% 22%, #ffd6e8 0 3.2rem, transparent 3.3rem),
+          radial-gradient(circle at 93% 18%, #d4f4f7 0 4rem, transparent 4.1rem),
+          radial-gradient(circle at 88% 92%, #ffe9b8 0 3rem, transparent 3.1rem),
+          radial-gradient(circle, rgba(226, 86, 159, 0.1) 3px, transparent 3.5px) 0 0 / 24px 24px,
+          #fdf4f8;
+        font: 13px/1.6 system-ui, -apple-system, 'PingFang SC', sans-serif;
+      }
+      #hint {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        translate: -50% 0;
+        padding: 6px 14px;
+        border: 2px solid #f0dbe6;
+        border-radius: 999px;
+        background: #fff;
+        color: #7a6872;
+        white-space: nowrap;
+      }
+      #hint b {
+        color: #2a1f26;
+      }
+      body.clean #hint {
+        display: none;
+      }
+      /* The collapsed button grows with the avatar (the library keeps it at 50×42). */
+      html .tmh.tmh-collapsed {
+        width: calc(var(--tmh-size) * 0.5);
+        height: calc(var(--tmh-size) * 0.42);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hint">
+      <b id="size"></b> · <b>H</b> 隐藏提示 · <b>R</b> 回到正中 · <b>+ / −</b> 调大小
+    </div>
+    <script type="module">
+      import 'https://cdn.jsdelivr.net/npm/@bot-avatar/core@0.1.1/src/bot-avatar.js'
+      import { createMascot } from './throw-my-head.js'
+
+      // A separate storage key, so recording never touches the demo page's saved state.
+      const KEY = 'throw-my-head-record'
+      const options = {
+        storageKey: KEY,
+        characters: [
+          {
+            id: 'omain',
+            pack: 'https://r2.epb.wiki/bot-avatars/omain.json',
+            color: '#ea86dc',
+            mini: `
+              <path data-layer="back" class="tone" d="M8 15L9.5-2.5L21 5Z"/>
+              <path data-layer="back" class="tone" d="M42 15L40.5-2.5L29 5Z"/>
+              <path data-layer="back" class="inner" d="M10.5 9.5L11.2 1.5L16.5 5.5Z"/>
+              <path data-layer="back" class="inner" d="M39.5 9.5L38.8 1.5L33.5 5.5Z"/>`,
+          },
+        ],
+      }
+
+      // Size of the expanded avatar; the same on narrow windows, which would otherwise shrink her.
+      let size = Number(new URLSearchParams(location.search).get('size')) || 140
+      const applySize = () => {
+        document.documentElement.style.setProperty('--tmh-size', `${size}px`)
+        document.documentElement.style.setProperty('--tmh-size-small', `${size}px`)
+        showSize()
+      }
+      const showSize = () => {
+        document.getElementById('size').textContent = `${innerWidth}×${innerHeight} · ${size}px`
+      }
+      addEventListener('resize', showSize)
+      applySize()
+
+      // Every take starts and ends on the same frame: expanded, in the middle of the window.
+      let mascot = null
+      const reset = () => {
+        const x = Math.round((innerWidth - size) / 2)
+        const y = Math.round((innerHeight - size) / 2)
+        localStorage.setItem(`${KEY}:pos`, JSON.stringify({ h: 'l', x, v: 't', y }))
+        localStorage.removeItem(`${KEY}:collapsed`)
+        const el = mascot?.element
+        if (el && !el.classList.contains('tmh-collapsed')) {
+          // Expanded: just move her. Rebuilding would restart the WebGL avatar (blank frames).
+          // (The mascot's own idea of her position goes stale until she is next dragged.)
+          Object.assign(el.style, { left: `${x}px`, top: `${y}px`, right: 'auto', bottom: 'auto' })
+          return
+        }
+        mascot?.destroy()
+        mascot = createMascot(options)
+        // No fade-in: she is simply there.
+        const fresh = mascot.element
+        fresh.style.transition = 'none'
+        fresh.classList.remove('tmh-away')
+        void fresh.offsetWidth
+        fresh.style.transition = ''
+      }
+      reset()
+
+      addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return
+        const k = e.key.toLowerCase()
+        if (k === 'h') document.body.classList.toggle('clean')
+        else if (k === 'r') reset()
+        else if (k === '+' || k === '=') (size += 10), applySize()
+        else if (k === '-') (size = Math.max(40, size - 10)), applySize()
+      })
+    </script>
+  </body>
+</html>

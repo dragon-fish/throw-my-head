@@ -96,7 +96,7 @@ The styles are added with `document.adoptedStyleSheets` (so routers that rewrite
 bun test
 ```
 
-The tests cover the pure functions (physics, positions, picking a character). To try the demo locally, serve the folder over http, e.g. `python3 -m http.server`.
+The tests cover the pure functions (physics, positions, picking a character). To try the demo locally, serve the folder over http, e.g. `python3 -m http.server`. `record.html` is a bare stage for recording clips like the one above: she starts in the middle of the window, and <kbd>R</kbd> puts her back there, so a take can end on its first frame.
 
 ## License
 
