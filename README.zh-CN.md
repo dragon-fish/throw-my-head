@@ -72,6 +72,7 @@
 | `pack` | 必填 | 头像包的 URL。 |
 | `color` | 必填 | 收起按钮的身体颜色。 |
 | `mini` | 可选 | 加在收起按钮上的 SVG：耳朵、角、呆毛…… |
+| `miniScale` | 可选 | 整个收起按钮（连同身体）的缩放，默认 `1`。 |
 
 收起按钮画在 `0 0 50 42` 的 viewBox 上，身体是从 (1, 2) 到 (49, 41) 的圆润麻薯形，眼睛大约在 y = 11–22。在 `mini` 里：
 
@@ -85,12 +86,19 @@
   pack: 'https://example.com/omain.json',
   color: '#ea86dc',
   mini: `
-    <path data-layer="back" class="tone" d="M8 15L9.5-2.5L21 5Z"/>
-    <path data-layer="back" class="tone" d="M42 15L40.5-2.5L29 5Z"/>
-    <path data-layer="back" class="inner" d="M10.5 9.5L11.2 1.5L16.5 5.5Z"/>
-    <path data-layer="back" class="inner" d="M39.5 9.5L38.8 1.5L33.5 5.5Z"/>`,
+    <path data-layer="back" class="tone" d="M3.9-.3L16 5.4L18 12L4.6 13.1C3.1 10 1.5 5.3 2.1.7Q2.4-1 3.9-.3Z"/>
+    <path data-layer="back" class="tone" transform="matrix(-1 0 0 1 50 0)" d="M3.9-.3L16 5.4L18 12L4.6 13.1C3.1 10 1.5 5.3 2.1.7Q2.4-1 3.9-.3Z"/>
+    <path data-layer="back" class="inner" d="M4 1.5L11.3 4.8C9.2 6 7.1 8.2 5.9 10.7C4.6 8 3.9 4.6 4 1.5Z"/>
+    <path data-layer="back" class="inner" transform="matrix(-1 0 0 1 50 0)" d="M4 1.5L11.3 4.8C9.2 6 7.1 8.2 5.9 10.7C4.6 8 3.9 4.6 4 1.5Z"/>
+    <path data-layer="back" class="tone" style="fill:none;stroke-width:3;stroke-linecap:round" d="M24.5 3.5C22-2.5 27-6.5 30.5-4.4C33.2-2.8 31-0.2 29.2-1.6"/>`,
 }
 ```
+
+`mini` 是在 50px 左右的大小下看的，辨认它靠的只有轮廓：
+
+- 耳朵和配饰画小一点，比角色身上的比例更小：超出身体的部分会让她看起来比别的角色大一圈。非超出不可时，用 `miniScale` 把整个按钮缩小。
+- 先把轮廓的方向画对，再考虑大小：耳朵往哪边倾、哪条边是直的哪条带弧度、耳尖是尖是钝。对照角色的立绘确认，别只看头像。
+- 这个大小下留不住的东西直接去掉：蝴蝶结、发珠、文字。
 
 ### 样式
 

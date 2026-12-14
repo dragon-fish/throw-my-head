@@ -72,6 +72,7 @@ Returns an object with:
 | `pack` | required | URL of the avatar pack. |
 | `color` | required | The collapsed button's body color. |
 | `mini` | optional | SVG markup added to the collapsed button: ears, horns, a curl… |
+| `miniScale` | optional | Scale of the whole collapsed button, body included (default `1`). |
 
 The collapsed button is drawn on a `0 0 50 42` viewBox; its body is a rounded mochi from (1, 2) to (49, 41), with the eyes around y = 11–22. In `mini`:
 
@@ -85,12 +86,19 @@ The collapsed button is drawn on a `0 0 50 42` viewBox; its body is a rounded mo
   pack: 'https://example.com/omain.json',
   color: '#ea86dc',
   mini: `
-    <path data-layer="back" class="tone" d="M8 15L9.5-2.5L21 5Z"/>
-    <path data-layer="back" class="tone" d="M42 15L40.5-2.5L29 5Z"/>
-    <path data-layer="back" class="inner" d="M10.5 9.5L11.2 1.5L16.5 5.5Z"/>
-    <path data-layer="back" class="inner" d="M39.5 9.5L38.8 1.5L33.5 5.5Z"/>`,
+    <path data-layer="back" class="tone" d="M3.9-.3L16 5.4L18 12L4.6 13.1C3.1 10 1.5 5.3 2.1.7Q2.4-1 3.9-.3Z"/>
+    <path data-layer="back" class="tone" transform="matrix(-1 0 0 1 50 0)" d="M3.9-.3L16 5.4L18 12L4.6 13.1C3.1 10 1.5 5.3 2.1.7Q2.4-1 3.9-.3Z"/>
+    <path data-layer="back" class="inner" d="M4 1.5L11.3 4.8C9.2 6 7.1 8.2 5.9 10.7C4.6 8 3.9 4.6 4 1.5Z"/>
+    <path data-layer="back" class="inner" transform="matrix(-1 0 0 1 50 0)" d="M4 1.5L11.3 4.8C9.2 6 7.1 8.2 5.9 10.7C4.6 8 3.9 4.6 4 1.5Z"/>
+    <path data-layer="back" class="tone" style="fill:none;stroke-width:3;stroke-linecap:round" d="M24.5 3.5C22-2.5 27-6.5 30.5-4.4C33.2-2.8 31-0.2 29.2-1.6"/>`,
 }
 ```
+
+A `mini` is read at about 50 px, by its outline alone:
+
+- Keep ears and accessories small, smaller than they are on the character: anything reaching past the body makes her look a size bigger than the others. If it has to reach past, shrink the whole button with `miniScale`.
+- Get the direction of the outline right before its size: which way an ear leans, which edge is straight and which one curves, whether the tip is sharp or blunt. Check it against the character's art, not only against the avatar.
+- Leave out whatever does not survive at that size: bows, beads, lettering.
 
 ### Styling
 
