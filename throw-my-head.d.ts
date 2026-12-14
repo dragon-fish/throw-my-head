@@ -80,6 +80,12 @@ export type Character = {
      * elements with `data-layer="back"` go behind the body (the rest in front of it).
      */
     mini?: string;
+    /**
+     * Scale of the whole collapsed button, body included. Default 1;
+     * below 1 for a character whose `mini` reaches past the body, so that she takes up as much
+     * room as the others.
+     */
+    miniScale?: number;
 };
 export type MascotOptions = {
     /**

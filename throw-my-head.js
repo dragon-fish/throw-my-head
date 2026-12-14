@@ -407,6 +407,9 @@ const MINI_HTML = `
  * @property {string} [mini] SVG markup for the collapsed button, on its 50×42 viewBox: ears,
  *   horns… `class="tone"` fills with `color`, `class="inner"` is a pale highlight, and
  *   elements with `data-layer="back"` go behind the body (the rest in front of it).
+ * @property {number} [miniScale] Scale of the whole collapsed button, body included. Default 1;
+ *   below 1 for a character whose `mini` reaches past the body, so that she takes up as much
+ *   room as the others.
  */
 
 /**
@@ -516,6 +519,8 @@ export const createMascot = ({
     const front = /** @type {Element} */ (root.querySelector('.tmh-front'))
     for (const el of [...parsed.children]) (el.getAttribute('data-layer') === 'back' ? back : front).append(el)
   }
+  // On the <svg>, not the button: the button's transform carries the jelly and the morph.
+  if (character.miniScale) /** @type {SVGElement} */ (mini.firstElementChild).style.scale = String(character.miniScale)
   container.append(root)
 
   // ---- State ----
